@@ -48,6 +48,12 @@ class DokumentasiProvider extends ChangeNotifier {
     // Jika di proyekmu ada fungsi simpan ke penyimpanan lokal (SharedPreferences/file),
     // panggil di sini seperti yang ada di method hapusFoto().
   }
+  /// Menambahkan foto langsung (misal dari KameraPreviewScreen).
+  void tambahFoto(FotoDokumentasi foto) {
+    _daftarFoto.insert(0, foto);
+    notifyListeners();
+  }
+  
   /// Mengganti judul foto dengan [id] tertentu.
   void ubahJudul(String id, String judulBaru) {
     final indeks = _daftarFoto.indexWhere((foto) => foto.id == id);

@@ -6,7 +6,7 @@ import '../providers/dokumentasi_provider.dart';
 import '../utils/izin_perangkat.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/foto_card.dart';
-import 'detail_foto_screens.dart';
+import 'detail_foto_screen.dart';
 
 /// Layar utama: galeri foto dokumentasi lapangan.
 class GaleriScreen extends StatelessWidget {
@@ -235,16 +235,3 @@ class GaleriScreen extends StatelessWidget {
     if (buka ?? false) await bukaPengaturanAplikasi();
   }
 }
-```[cite: 14, 15, 16, 17, 18]
-
-*(Catatan: `detail_foto_screen.dart` mungkin masih garis merah sebelum kamu membuat file-nya di Langkah 8—itu normal.)*
-
-### 3. Commit & Merge ke `main`
-```bash
-git add .
-git commit -m "Menambahkan GaleriScreen dengan grid dan swipe-to-delete"
-git checkout main
-git merge fitur-galeri
-```[cite: 18]
-
-<FollowUp label="Mau sekalian saya salinkan kode Langkah 8 (DetailFotoScreen)?" query="Yes, copykan kode lengkap untuk Langkah 8: DetailFotoScreen."/>

@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/foto_dokumentasi.dart';
+import '../providers/dokumentasi_provider.dart';
 
 /// Layar detail satu foto dokumentasi.
 class DetailFotoScreen extends StatefulWidget {
@@ -41,7 +43,10 @@ class _DetailFotoScreenState extends State<DetailFotoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final foto = widget.foto;
+    final foto = context.watch<DokumentasiProvider>().daftarFoto.firstWhere(
+          (item) => item.id == widget.foto.id,
+          orElse: () => widget.foto,
+        );
     final pathFoto = widget.pathFoto;
     return Scaffold(
       appBar: AppBar(

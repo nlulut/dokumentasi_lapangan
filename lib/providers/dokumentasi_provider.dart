@@ -41,6 +41,13 @@ class DokumentasiProvider extends ChangeNotifier {
     _daftarFoto.removeWhere((foto) => foto.id == id);
     notifyListeners();
   }
+  /// Menghapus banyak foto sekaligus berdasarkan kumpulan ID.
+  Future<void> hapusBanyak(Set<String> ids) async {
+    _daftarFoto.removeWhere((foto) => ids.contains(foto.id));
+    notifyListeners();
+    // Jika di proyekmu ada fungsi simpan ke penyimpanan lokal (SharedPreferences/file),
+    // panggil di sini seperti yang ada di method hapusFoto().
+  }
   /// Mengganti judul foto dengan [id] tertentu.
   void ubahJudul(String id, String judulBaru) {
     final indeks = _daftarFoto.indexWhere((foto) => foto.id == id);

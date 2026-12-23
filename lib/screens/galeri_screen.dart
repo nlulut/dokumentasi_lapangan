@@ -90,7 +90,7 @@ class GaleriScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _tampilkanDialogUbahJudul(
+ Future<void> _tampilkanDialogUbahJudul(
     BuildContext context,
     FotoDokumentasi foto,
   ) async {
@@ -135,16 +135,16 @@ class GaleriScreen extends StatelessWidget {
       ),
     );
 
-    controller.dispose();
-
     if (judulBaru != null && context.mounted) {
       context.read<DokumentasiProvider>().ubahJudul(foto.id, judulBaru);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Judul diubah menjadi "$judulBaru"')),
       );
     }
-  }
 
+    // Tunda dispose agar animasi tutup dialog selesai dulu
+    Future.delayed(const Duration(milliseconds: 300), controller.dispose);
+  }
   Future<bool> _konfirmasiHapus(
     BuildContext context,
     FotoDokumentasi foto,

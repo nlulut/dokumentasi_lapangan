@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/foto_dokumentasi.dart';
@@ -91,6 +90,61 @@ class GaleriScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _tampilkanDialogUbahJudul(
+    BuildContext context,
+    FotoDokumentasi foto,
+  ) async {
+    final controller = TextEditingController(text: foto.judul);
+    final formKey = GlobalKey<FormState>();
+
+    final String? judulBaru = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Ubah Judul Foto'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Judul foto',
+              border: OutlineInputBorder(),
+            ),
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Judul tidak boleh kosong';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.of(dialogContext).pop(controller.text.trim());
+              }
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+
+    controller.dispose();
+
+    if (judulBaru != null && context.mounted) {
+      context.read<DokumentasiProvider>().ubahJudul(foto.id, judulBaru);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Judul diubah menjadi "$judulBaru"')),
+      );
+    }
+  }
+
   Future<bool> _konfirmasiHapus(
     BuildContext context,
     FotoDokumentasi foto,
@@ -132,6 +186,14 @@ class GaleriScreen extends StatelessWidget {
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 _bukaDetail(context, foto);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.edit),
+              title: const Text('Ubah Judul'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _tampilkanDialogUbahJudul(context, foto);
               },
             ),
             ListTile(

@@ -86,6 +86,64 @@ class _GaleriScreenState extends State<GaleriScreen> {
     });
   }
 
+  Future<void> _tampilkanDialogUbahJudul(
+    BuildContext context,
+    FotoDokumentasi foto,
+  ) async {
+    final controller = TextEditingController(text: foto.judul);
+    final formKey = GlobalKey<FormState>();
+
+    final String? judulBaru = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Ubah Judul Foto'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Judul foto',
+              border: OutlineInputBorder(),
+            ),
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Judul tidak boleh kosong';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.of(dialogContext).pop(controller.text.trim());
+              }
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+
+    if (judulBaru != null && context.mounted) {
+      context.read<DokumentasiProvider>().ubahJudul(foto.id, judulBaru);
+      setState(() {
+        _terpilihIds.clear();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Judul diubah menjadi "$judulBaru"')),
+      );
+    }
+
+    Future.delayed(const Duration(milliseconds: 300), controller.dispose);
+  }
+
   Future<void> _konfirmasiHapusBanyak(BuildContext context) async {
     final jumlah = _terpilihIds.length;
     final yakin = await showDialog<bool>(
@@ -136,6 +194,19 @@ class _GaleriScreenState extends State<GaleriScreen> {
               backgroundColor: Colors.deepPurple,
               foregroundColor: Colors.white,
               actions: [
+                if (_terpilihIds.length == 1)
+                  IconButton(
+                    icon: const Icon(Icons.edit),
+                    tooltip: 'Ubah judul',
+                    onPressed: () {
+                      final idTerpilih = _terpilihIds.first;
+                      final provider = context.read<DokumentasiProvider>();
+                      final foto = provider.daftarFoto.firstWhere(
+                        (item) => item.id == idTerpilih,
+                      );
+                      _tampilkanDialogUbahJudul(context, foto);
+                    },
+                  ),
                 IconButton(
                   icon: const Icon(Icons.delete),
                   tooltip: 'Hapus foto terpilih',
@@ -358,6 +429,14 @@ class _GaleriScreenState extends State<GaleriScreen> {
                     builder: (_) => const KameraPreviewScreen(),
                   ),
                 );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Pilih dari Galeri'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _tambahFoto(context, dariKamera: false);
               },
             ),
           ],
